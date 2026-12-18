@@ -1,6 +1,6 @@
 "use strict";
 
-const { run, generateArtifacts } = require("./lib");
+const { run, generateArtifacts, LOOP_LABEL } = require("./lib");
 const { MAX_INSTRUCTIONS, fail, keys, integer, instructions, serializeProgram, normalizeOptions } = require("./program");
 const POLICIES = ["fw", "branchopt", "branchpred"];
 const OPTIONS = [...POLICIES, "maxCycles", "isLoop", "asmIns", "noInstructions", "hrowsep", "conflicts"];
@@ -74,8 +74,7 @@ function generateModel(raw) {
   const latency = table[table.length - 1].n_we - table[0].n_fe + 1;
   const bodyTable = table.slice(0, body.length);
   const isLoop = body.some(row => row.op === "beq") || options.isLoop;
-  const asm = (isLoop ? "lab:\n" : "") + bodyTable.map(row =>
-    row.ins.replace(/, lab\(/, ", 0(").replace(/, loop$/, ", lab")).join("\n");
+  const asm = (isLoop ? `${LOOP_LABEL}:\n` : "") + bodyTable.map(row => row.ins).join("\n");
   const metrics = {
     instructionsPerIteration: body.length, iterations: repeat, instructionCount: program.length,
     latency, finiteCpi: latency / program.length, frequencyMHz, finiteMips: frequencyMHz * program.length / latency

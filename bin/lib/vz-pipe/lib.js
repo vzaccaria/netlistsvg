@@ -61,11 +61,15 @@ ${c}
 \\end{tikzpicture}
 `;
 
+// Single branch target shared by listings and figures; memory operands use a
+// numeric zero offset, which is valid RISC-V assembly.
+const LOOP_LABEL = "loop";
+
 let asmCode = (sim, options) => {
   let hwmny = !_.isUndefined(options.asmIns) ? options.asmIns : sim.length;
   return `
 \\begin{minted}{asm}
-${options.isLoop ? "loop:\n" : ""}${_.join(
+${options.isLoop ? `${LOOP_LABEL}:\n` : ""}${_.join(
     _.map(_.slice(sim, 0, hwmny), i => i.ins),
     "\n"
   )}
@@ -160,7 +164,7 @@ let store = _.curry((name, s1, s2) => {
     let n_me = Math.max(ready[we], n_ee + 1, hasFw ? rs1 : 0);
     let n_we = n_me + 1;
     let n_pc = n_fe + 1;
-    let ins = `${name} x${s1}, lab(x${s2})`;
+    let ins = `${name} x${s1}, 0(x${s2})`;
     return prepareNewState(
       { name, d: 0, s1, s2, config, ready, table, ins },
       { n_fe, n_de, n_ee, n_me, n_we, n_pc, n_rdd: 0 }
@@ -180,7 +184,7 @@ let load = _.curry((name, d, s1) => {
     let n_we = n_me + 1;
     let n_pc = n_fe + 1;
     let n_rdd = n_we;
-    let ins = `${name} x${d}, lab(x${s1})`;
+    let ins = `${name} x${d}, 0(x${s1})`;
     return prepareNewState(
       { name, d, s1, s2: 0, config, ready, table, ins },
       { n_fe, n_de, n_ee, n_me, n_we, n_pc, n_rdd }
@@ -246,7 +250,7 @@ let branch = _.curry((name, s1, s2) => {
     let n_me = Math.max(ready[we], n_ee + 1);
     let n_we = n_me + 1;
     let n_pc = isBranchOpt ? n_ee : n_we;
-    let ins = `${name} x${s1}, x${s2}, loop`;
+    let ins = `${name} x${s1}, x${s2}, ${LOOP_LABEL}`;
     return prepareNewState(
       { name, d: 0, s1, s2, config, ready, table, ins },
       { n_fe, n_de, n_ee, n_me, n_we, n_pc, n_rdd: 0 }
@@ -431,4 +435,4 @@ let runAndSave = async (options, program) => {
   return saveIt(options, sim);
 };
 
-module.exports = { run, generateArtifacts, runAndSave, saveIt };
+module.exports = { run, generateArtifacts, runAndSave, saveIt, LOOP_LABEL };

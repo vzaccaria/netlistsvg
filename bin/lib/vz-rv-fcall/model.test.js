@@ -32,6 +32,13 @@ describe("rv-fcall native renderer contract", function () {
     ]);
   });
 
+  it("uses the invariable Italian loanword byte in the blank parameter table", function () {
+    const result = render({ stackgrows: "down", omitFramePointer: true, functionData: { name: "f", isLeaf: true, parameters: ["x/$a0"], localvars: [] } }, "", "void f(long);");
+    const table = result.latex.find(item => item.sfx === "blank-table").code;
+    assert.match(table, /- parametro x \(dimensione 8 byte\) nel registro: _____/);
+    assert.doesNotMatch(table, /bytes/);
+  });
+
   it("rejects a competing full listing or verification subject before native execution", function () {
     assert.throws(() => generateModel(Object.assign(leaf(), { full: "ret" })), /full assembly is generated/);
     const model = leaf();

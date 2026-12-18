@@ -348,6 +348,8 @@ let quickSynth = (data, vars) => {
   return { solution, karnaugh };
 };
 
+let karnaughSupported = nvars => nvars === 4;
+
 let synthesize = (data, vars) => {
   let nvars = vars.length;
   let s = tt2qm(nvars, data);
@@ -362,8 +364,8 @@ let synthesize = (data, vars) => {
       s
     )} ovvero \\[ ${symbolicSolution(vars, s)} \\]`;
 
-  let kmap =
-    nvars === 4 ? karnaugh(s, vars) : "only 4 variables maps are supported";
+  // Only 4x4 maps are drawn; other sizes get no map rather than an error figure.
+  let kmap = karnaughSupported(nvars) ? karnaugh(s, vars) : undefined;
 
   s.quicksynth = `${symbolicSolution(vars, s)}`;
   s.quicksynthk = kmap;
@@ -413,7 +415,9 @@ let synthesize = (data, vars) => {
         "pdflatex",
         "-r varwidth",
         qPkgs
-      ),
+      )
+    ],
+    kmap === undefined ? [] : [
       latexArtifact(
         kmap,
         "karnaugh maps",
@@ -437,4 +441,8 @@ let synthesize = (data, vars) => {
   return s;
 };
 
-module.exports = { synthesize, quickSynth };
+let warnSkippedKarnaugh = (names, nvars) => {
+  console.error(`warning: Karnaugh map not generated for ${names} (${nvars} variables): only 4-variable maps are supported`);
+};
+
+module.exports = { synthesize, quickSynth, karnaughSupported, warnSkippedKarnaugh };

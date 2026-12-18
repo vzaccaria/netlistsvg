@@ -9,6 +9,7 @@ const yaml = require("js-yaml");
 const { execFileSync } = require("child_process");
 const vcdParser = require("vcd-parser");
 const { generate } = require("./exercises");
+const { shellQuote } = require("../exercise-collection")("seq");
 
 describe("sequential inline collection", () => {
   let directory, input, output, manifest, document;
@@ -62,6 +63,25 @@ describe("sequential inline collection", () => {
     const signal = vcd.signal.find(item => item.name === "test.z");
     expect(signal.wave.map(([time, value]) => [Number(time), value])).to.deep.equal([[0, "0"], [4, "1"], [8, "0"]]);
     expect(fs.existsSync(path.join(directory, "injected"))).to.equal(false);
+  });
+
+  it("labels flip-flop cells in the rendered diagram without renaming their Verilog modules", () => {
+    // The netlist renderer's cairosvg/yosys commands are not shell-safe for exotic paths.
+    manifest = path.join(directory, "assets", "assets.yml");
+    document.sections[0].exercises[0].generate.circuit.flops[0].type = "dffmsn";
+    const { assets } = run();
+    const job = assets.circuit;
+    const jobDirectory = path.join(path.dirname(manifest), "circuit");
+    fs.mkdirSync(path.join(jobDirectory, "assets"), { recursive: true });
+    for (const [filename, content] of Object.entries(job.inputs)) fs.writeFileSync(path.join(jobDirectory, filename), content);
+    expect(job.inputs["test.v"]).to.match(/^module dffmsn\(/m);
+    const render = job.steps.find(step => step.startsWith("vzpac logic netlist render"));
+    expect(render).to.include("--cell-labels 'dffmsn=FF D (rst=1)'");
+    const vzpac = `${shellQuote(process.execPath)} ${shellQuote(path.resolve(__dirname, "../../vzpac.js"))}`;
+    execFileSync("/bin/sh", ["-c", render.replace(/^vzpac/, () => vzpac).replace(/\{qdir\}/g, () => job.vars.qdir)], { cwd: directory, stdio: "pipe" });
+    const text = execFileSync("pdftotext", [path.join(jobDirectory, "assets", "test-diag.pdf"), "-"], { encoding: "utf8" });
+    expect(text).to.include("FF D (rst=1)");
+    expect(text).not.to.include("dffms");
   });
 
   it("rejects ambiguous sootty selection before replacing either previous output", () => {

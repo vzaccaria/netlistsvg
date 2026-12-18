@@ -226,7 +226,7 @@ let produceBlankTable = ({ data, state }) => {
       _.map(cee.parameters, l => {
         let { name, register, size } = _getvarreg(l);
         if (register) {
-          return `- parametro ${name} (dimensione ${size} bytes) nel registro: _____`;
+          return `- parametro ${name} (dimensione ${size} byte) nel registro: _____`;
         }
       })
     ),

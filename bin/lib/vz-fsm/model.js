@@ -139,18 +139,24 @@ function generateModel(raw) {
       suffixes[`${field}BlankAssets`] = `${suffix}-blank`;
       suffixes[`${field}ShortBlankAssets`] = `${suffix}-short-blank`;
     }
+    // Unsupported Karnaugh maps are not emitted, so they expose no asset path.
+    const emitted = new Set(artifacts.map(artifact => artifact.sfx));
     for (const pin of ["D", "S", "R", "T", "J", "K", "O"]) {
       const count = pin === "O" ? fsm.outputSize : fsm.encodingSize;
       for (let bit = 0; bit < count; bit++) {
         suffixes[`${pin.toLowerCase()}${bit}ExpressionAssets`] = `${pin.toLowerCase()}-${bit}-expression`;
-        suffixes[`${pin.toLowerCase()}${bit}KarnaughAssets`] = `${pin.toLowerCase()}-${bit}-karnaugh-map`;
+        const karnaugh = `${pin.toLowerCase()}-${bit}-karnaugh-map`;
+        if (emitted.has(karnaugh)) suffixes[`${pin.toLowerCase()}${bit}KarnaughAssets`] = karnaugh;
       }
     }
     if (raw.flipFlop !== undefined) {
       for (const variant of ["", "Blank", "ShortBlank"]) suffixes[`excitationTable${variant}Assets`] = suffixes[`${raw.flipFlop.toLowerCase()}ExcitationTable${variant}Assets`];
       let index = 0;
       for (let bit = 0; bit < fsm.encodingSize; bit++) for (const pin of FLIP_FLOPS[raw.flipFlop]) {
-        for (const kind of ["Expression", "Karnaugh"]) suffixes[`excitation${index}${kind}Assets`] = suffixes[`${pin.toLowerCase()}${bit}${kind}Assets`];
+        for (const kind of ["Expression", "Karnaugh"]) {
+          const suffix = suffixes[`${pin.toLowerCase()}${bit}${kind}Assets`];
+          if (suffix !== undefined) suffixes[`excitation${index}${kind}Assets`] = suffix;
+        }
         index++;
       }
     }

@@ -3,11 +3,12 @@
 const { generateModel: booleanModel } = require("../vz-logic/model");
 const MAX_SIGNALS = 128;
 const MAX_TIME = 1000000;
+// `label` is only the visible diagram text; module names and simulation never change.
 const PRIMITIVES = Object.freeze({
-  dffms: { ports: ["D", "clk", "rst", "Q"], reset: 0 },
-  dffmsn: { ports: ["D", "clk", "rst", "Q"], reset: 1 },
-  rsffms: { ports: ["r", "s", "clk", "rst", "Q"], reset: 0 },
-  tffms: { ports: ["t", "clk", "rst", "Q"], reset: 0 }
+  dffms: { ports: ["D", "clk", "rst", "Q"], reset: 0, label: "FF D" },
+  dffmsn: { ports: ["D", "clk", "rst", "Q"], reset: 1, label: "FF D (rst=1)" },
+  rsffms: { ports: ["r", "s", "clk", "rst", "Q"], reset: 0, label: "FF SR" },
+  tffms: { ports: ["t", "clk", "rst", "Q"], reset: 0, label: "FF T" }
 });
 // Verilog-2005 keywords: identifiers are never interpolated as executable source.
 const RESERVED = new Set(("always and assign automatic begin buf bufif0 bufif1 case casex casez cell cmos config deassign default defparam design disable edge else end endcase endconfig endfunction endgenerate endmodule endprimitive endspecify endtable endtask event for force forever fork function generate genvar highz0 highz1 if ifnone incdir include initial inout input instance integer join large liblist library localparam macromodule medium module nand negedge nmos nor noshowcancelled not notif0 notif1 or output parameter pmos posedge primitive pull0 pull1 pulldown pullup pulsestyle_onevent pulsestyle_ondetect rcmos real realtime reg release repeat rnmos rpmos rtran rtranif0 rtranif1 scalared showcancelled signed small specify specparam strong0 strong1 supply0 supply1 table task time tran tranif0 tranif1 tri tri0 tri1 triand trior trireg unsigned use vectored wait wand weak0 weak1 while wire wor xnor xor").split(" "));
@@ -222,7 +223,8 @@ function generateModel(raw) {
     if (!netlist.ffIndices.length) fail("ffIndices must be non-empty");
   }
   if (netlist.skin !== undefined && (typeof netlist.skin !== "string" || !netlist.skin.trim() || netlist.skin.length > 4096 || ["\0", "\r", "\n", "{", "}"].some(char => netlist.skin.includes(char)))) fail("netlist.skin must be a bounded path without control characters or template braces");
-  return { values, rtl, testbench, wave: { renderer, signals, end: wave.end, whitelist, radix: wave.radix }, netlist, hierarchy };
+  const cellLabels = [...types].map(type => [type, PRIMITIVES[type].label]);
+  return { values, rtl, testbench, wave: { renderer, signals, end: wave.end, whitelist, radix: wave.radix }, netlist, cellLabels, hierarchy };
 }
 
 module.exports = { generateModel };

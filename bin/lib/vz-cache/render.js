@@ -28,10 +28,10 @@ let produceCacheData = (config, blank) => {
   return `
 \\begin{itemize}
 \\setlength\\itemsep{-.5em}
-\\item dimensione di indirizzo (bits): ${show(membits)}
-\\item dimensione byte offset nel blocco (bits): ${show(blockbits)}
-\\item dimensione indice del blocco o insieme nella cache (bits): ${show(blockindexbits)}
-\\item dimensione del tag (bits): ${show(tagbits)}
+\\item dimensione di indirizzo (bit): ${show(membits)}
+\\item dimensione byte offset nel blocco (bit): ${show(blockbits)}
+\\item dimensione indice del blocco o insieme nella cache (bit): ${show(blockindexbits)}
+\\item dimensione del tag (bit): ${show(tagbits)}
 \\end{itemize}
 `;
 };
@@ -47,7 +47,7 @@ let getCacheBlock = _.curry((i, { valid, tag, data, highlight }) => {
   return _.map(
     [
       valid ? "$\\checkmark$" : "$\\times$",
-      tag ? `\\texttt{${tag}}` : "",
+      valid ? (tag ? `\\texttt{${tag}}` : "") : "inval.",
       !_.isUndefined(data) ? data : ""
     ],
     value => `{\\color{lightgray}${value}}`

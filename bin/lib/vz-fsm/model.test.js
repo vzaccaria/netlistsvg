@@ -66,6 +66,23 @@ describe("native FSM exercise model", () => {
     expect(rows(generateModel({ fsm }), "output-table")).to.deep.equal([["0", "1"], ["1", "0"]]);
   });
 
+  it("omits unsupported Karnaugh maps instead of drawing an error message and exposes only emitted maps", () => {
+    const small = generateModel({ fsm: machine(), flipFlop: "D" });
+    expect(small.artifacts.filter(item => /karnaugh/.test(item.sfx))).to.deep.equal([]);
+    expect(small.artifacts.some(item => /supported/.test(item.code))).to.equal(false);
+    expect(Object.keys(small.suffixes).filter(name => /Karnaugh/.test(name))).to.deep.equal([]);
+    expect(small.suffixes.excitation0ExpressionAssets).to.equal("d-0-expression");
+    // Moore, 2 input + 2 state bits: next-state maps have 4 variables, output maps only 2.
+    const fsm = { type: "moore", inputSize: 2, outputSize: 1, output: [[0], [1], [1]], encodingSize: 2,
+      transitions: [{ a: ["a", "b", "c", "a"] }, { b: ["c", "a", "b", "b"] }, { c: ["a", "c", "b", "a"] }],
+      encoding: { a: [0, 0], b: [0, 1], c: [1, 0] } };
+    const model = generateModel({ fsm, flipFlop: "D" });
+    expect(model.artifacts.find(item => item.sfx === "d-1-karnaugh-map").code).to.include("\\begin{karnaugh-map}[4][4]");
+    expect(model.artifacts.some(item => item.sfx === "o-0-karnaugh-map")).to.equal(false);
+    expect(model.suffixes).to.include({ d1KarnaughAssets: "d-1-karnaugh-map", excitation1KarnaughAssets: "d-1-karnaugh-map" });
+    expect(model.suffixes).not.to.have.property("o0KarnaughAssets");
+  });
+
   it("renders draw-only machines without an initial state or encoding and retains native routing", () => {
     const fsm = machine();
     delete fsm.encoding;

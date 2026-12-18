@@ -26,6 +26,19 @@ let svg2pdf = (options, outputpdf, svgdata) => {
   );
 };
 
+// "type=label,type=label": the label is everything after the first "=".
+let parseCellLabels = (list) => {
+  let labels = {};
+  _.forEach(_.split(list, ","), (entry) => {
+    let separator = entry.indexOf("=");
+    let type = separator < 0 ? "" : entry.slice(0, separator).trim();
+    let label = separator < 0 ? "" : entry.slice(separator + 1).trim();
+    if (!type || !label) throw new Error(`invalid --cell-labels entry "${entry}" (expected type=label)`);
+    labels[type] = label;
+  });
+  return labels;
+};
+
 let verilog2svg = (args, options) => {
   let json2svg = (jsonfile) => {
     let skin_data = $fs.readFile(options.skin, "utf-8");
@@ -41,6 +54,14 @@ let verilog2svg = (args, options) => {
           return rep;
         });
         nd = JSON.parse(nd);
+        // Display-only: visible generic labels replace module names, ports and connectivity stay.
+        if (options.cellLabelMap) {
+          _.forEach(nd.modules, (module) => {
+            _.forEach(module.cells, (cell) => {
+              if (_.has(options.cellLabelMap, cell.type)) cell.type = options.cellLabelMap[cell.type];
+            });
+          });
+        }
         return lib.render(sd, nd);
       })
       .catch((e) => {
@@ -118,9 +139,15 @@ let register = prog => {
     .option("-k, --keep", "Dont cleanup")
     .option("-p, --open", "Open file")
     .option("-x, --ff-indices <list>", "Assign list of indices", prog.STRING)
+    .option(
+      "--cell-labels <list>",
+      "Visible labels for generic cells, as type=label pairs separated by commas",
+      prog.STRING
+    )
     .option("-i, --ilang", "If input file is ilang instead of verilog")
     .action((args, options, logger) => {
       options.logger = logger;
+      if (options.cellLabels) options.cellLabelMap = parseCellLabels(options.cellLabels);
       if (options.aig) options.script = "prep -flatten -auto-top; aigmap";
       if (options.simple) options.script = "prep -flatten -auto-top; simplemap";
       verilog2svg(args, options)

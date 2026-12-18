@@ -251,3 +251,17 @@ describe("cache exercise generation", function () {
     expect(fs.readFileSync(manifest, "utf8")).to.equal(previousManifest);
   });
 });
+
+describe("vz-cache render", () => {
+  it("keeps non-highlighted invalid slots as inval. instead of their stale tag", () => {
+    const { getCompleteTrace } = require("./render");
+    const config = { membits: 4, blockbits: 1, cachesizebits: 2, cacheways: 0 };
+    const state = [{ valid: true, tag: "01", data: 1 }, { valid: false, tag: "011", data: 3 }];
+    const tex = getCompleteTrace({ results: { actions: [
+      { state },
+      { access: "0010", type: "miss", state: [{ valid: true, tag: "01", data: 1, highlight: true }, state[1]] }
+    ] } }, config);
+    expect(tex).to.not.include("\\texttt{011}");
+    expect(tex.match(/inval\./g)).to.have.lengthOf(2);
+  });
+});

@@ -111,3 +111,15 @@ describe("MMU simulation", () => {
     });
   });
 });
+
+describe("MMU configuration table", () => {
+  it("draws a closed frame around the configuration table", () => {
+    const code = generateSimulation(options()).latex[4].code;
+    expect(code).to.match(/\\begin\{tabular\}\{\|c\|c\|c\|c\|\}\n\\hline\n\\multicolumn\{4\}\{\|c\|\}\{sistema\}/);
+    expect(code).to.match(/\\\\ \\hline\n\\end\{tabular\}$/);
+  });
+
+  it("labels page-table cells with the physical page", () => {
+    expect(generateSimulation(options()).latex[0].code).to.contain("pageTables (NPF/LRU)");
+  });
+});

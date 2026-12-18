@@ -46,7 +46,7 @@ let preprocess = (config, j) => {
       fault: _.mapValues(d.stats, _.curry(showStats)(d.time)),
       physical: _.map(d.physical, _.curry(showPhysical)(d.time))
     };
-    res[`pageTables (npv/${config.system.policy})`] = _.mapValues(
+    res[`pageTables (NPF/${config.system.policy})`] = _.mapValues(
       d.pageTables,
       _.curry(showPageTable)(d.time)
     );
@@ -63,7 +63,11 @@ let printConfig = config => {
       "dimensione working set": Math.pow(2, config.system.wsbits)
     }
   };
-  return toLatexTable([p]);
+  // Close the frame: the shared renderer omits the top rule, the left border of
+  // a leading multicolumn header and the closing rule after the last row.
+  return toLatexTable([p])
+    .replace(/^\\multicolumn\{(\d+)\}\{c\|\}/m, "\\hline\n\\multicolumn{$1}{|c|}")
+    .replace(/\n\\end\{tabular\}$/, "\\\\ \\hline\n\\end{tabular}");
 };
 
 const simulate = config => {

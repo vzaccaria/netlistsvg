@@ -15,7 +15,7 @@ describe("pipeline declarative model", () => {
     expect(model.metrics).to.include({ instructionsPerIteration: 2, instructionCount: 6, stallsPerIteration: 5,
       dataStalls: 2, branchStalls: 3, cpi: 3.5, comparisonStalls: 2, comparisonDataStalls: 1,
       comparisonBranchStalls: 1, comparisonCpi: 2, speedupPercent: 75 });
-    expect(model.values.asm).to.equal("lab:\nadd x2, x9, x10\nbeq x2, x1, lab");
+    expect(model.values.asm).to.equal("loop:\nadd x2, x9, x10\nbeq x2, x1, loop");
   });
 
   it("derives three-instruction CPI and truncates speedup only for display", () => {
@@ -24,6 +24,10 @@ describe("pipeline declarative model", () => {
       comparisonStalls: 3, comparisonDataStalls: 2, comparisonBranchStalls: 1, comparisonCpi: 2, speedupPercent: 66 });
     expect(model.values.cpi).to.equal("3.33");
     expect(model.values.asymptoticMips).to.equal("180");
+    // The exercise listing and the simulated figure must name the same instructions.
+    const figure = model.artifacts.latex.find(artifact => artifact.sfx === "pipe-sim-complete").code;
+    expect(model.values.asm).to.equal("loop:\nlw x1, 0(x3)\nsub x2, x1, x10\nbeq x2, x5, loop");
+    for (const line of model.values.asm.split("\n").slice(1)) expect(figure).to.contain(`\\texttt{${line}}`);
   });
 
   it("derives changed dependencies and reverse comparison rather than assuming historical stalls", () => {
@@ -51,7 +55,7 @@ describe("pipeline declarative model", () => {
     const result = generateArtifacts({ fw: true }, [
       { op: "sw", s1: 2, s2: 11 }, { op: "or", d: 31, s1: 0, s2: 2 }, { op: "anything" }, { op: "nop" }
     ]);
-    expect(result.state.table.map(row => row.ins)).to.deep.equal(["sw x2, lab(x11)", "or x31, x0, x2", "...", "nop"]);
+    expect(result.state.table.map(row => row.ins)).to.deep.equal(["sw x2, 0(x11)", "or x31, x0, x2", "...", "nop"]);
     expect(result.state.table.map(row => row.n_we)).to.deep.equal([4, 5, 6, 7]);
   });
 

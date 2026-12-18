@@ -510,10 +510,10 @@ let drawHistory = (history, schedule, finalschedule, options) => {
       printAtConf(
         0,
         (-schedule.tasks.length + t.index) * 0.2 - 0.7,
-        `task ${t.name}: starts at ${t.start}, ` +
+        `task ${t.name}: inizia a ${t.start}, ` +
           _.join(
             _.map(t.events, (e, i) =>
-              i % 2 === 0 ? `runs for ${e}` : `blocks for ${e}`,
+              i % 2 === 0 ? `esegue ${e}` : `attende ${e}`,
             ),
             ", ",
           ),
@@ -537,9 +537,9 @@ let drawHistory = (history, schedule, finalschedule, options) => {
     printAtConf(
       -0.6,
       schedule.tasks.length,
-      `Schedule data: $\\bar{\\tau}$= ${schedule.class.latency}, $\\mu$=${
+      `Dati: $\\bar{\\tau}$= ${schedule.class.latency}, $\\mu$=${
         schedule.class.mingran
-      }, $\\omega$=${schedule.class.wgup}; initial order: ${formatInitialTaskOrder(schedule)}`,
+      }, $\\omega$=${schedule.class.wgup}; ordine iniziale: ${formatInitialTaskOrder(schedule)}`,
       "anchor=west",
     ),
   ];

@@ -4,7 +4,7 @@
 let _ = require("lodash");
 let $fs = require("mz/fs");
 let $gstd = require("get-stdin");
-let { synthesize } = require("./lib/quine");
+let { synthesize, warnSkippedKarnaugh } = require("./lib/quine");
 let { writeArtifacts, addCompileOptions } = require("./lib/artifacts.js");
 
 const SUBNAME = "quine";
@@ -24,6 +24,7 @@ let register = prog => {
     let vars = _.map(_.range(0, nvars), v => `${options.var}_${v}`);
     if (options.vars) vars = options.vars.split(",");
     let s = synthesize(args.table, vars);
+    if (s.quicksynthk === undefined) warnSkippedKarnaugh(s.funcname, vars.length);
     if (!options.save) {
       console.log(JSON.stringify(s, 0, 4));
     } else {

@@ -1,7 +1,7 @@
 let _ = require("lodash");
 let $fs = require("mz/fs");
 let { latexArtifact, writeArtifacts } = require("./artifacts");
-let { quickSynth } = require("./quine");
+let { quickSynth, warnSkippedKarnaugh } = require("./quine");
 let { toLatexTable } = require("./tex");
 
 let edgespec = `{nodes={inner sep=1pt, anchor=mid, circle, fill=white}}`;
@@ -369,7 +369,8 @@ let karnaughOf = (n, karnaugh) =>
     "--usepackage karnaugh-map -r varwidth"
   );
 
-let genLatexTables = (fsm, name, ins, outs, f) => {
+// `skipped` collects the names of maps not drawn (see quine karnaughSupported).
+let genLatexTables = (fsm, name, ins, outs, f, skipped) => {
   /* each element in ins and outs is { size: x, prefix: 'Q' } */
   let insvect = _.map(ins, ({ size }) => codeWords(size));
   let inspace = insvect[0];
@@ -417,6 +418,10 @@ let genLatexTables = (fsm, name, ins, outs, f) => {
   let expressionsAndKarnaugh = _.flatten(
     _.map(outvars, (c, i) => {
       let { solution, karnaugh } = quickSynth(_.join(column(i), ""), invars);
+      if (karnaugh === undefined) {
+        skipped.push({ name: c, nvars: invars.length });
+        return [exprOf(c, solution)];
+      }
       return [exprOf(c, solution), karnaughOf(c, karnaugh)];
     })
   );
@@ -431,7 +436,7 @@ let genLatexTables = (fsm, name, ins, outs, f) => {
   return result;
 };
 
-let produceTransitionTables = fsm => {
+let produceTransitionTables = (fsm, skipped) => {
   let ssi = s => {
     return { prefix: s, size: fsm.encodingSize };
   };
@@ -441,17 +446,17 @@ let produceTransitionTables = fsm => {
   let _ttn = "transition table";
   let _otn = "Output table";
   let _etn = s => `${s} excitation table`;
-  let tt = genLatexTables(fsm, _ttn, ins, [ssi("Q^*")], trans);
-  let dt = genLatexTables(fsm, _etn("D"), ins, [ssi("D")], trans);
-  let jkt = genLatexTables(fsm, _etn("JK"), ins, [ssi("J"), ssi("K")], transJK);
-  let srt = genLatexTables(fsm, _etn("SR"), ins, [ssi("S"), ssi("R")], transSR);
-  let ttt = genLatexTables(fsm, _etn("T"), ins, [ssi("T")], transT);
+  let tt = genLatexTables(fsm, _ttn, ins, [ssi("Q^*")], trans, skipped);
+  let dt = genLatexTables(fsm, _etn("D"), ins, [ssi("D")], trans, skipped);
+  let jkt = genLatexTables(fsm, _etn("JK"), ins, [ssi("J"), ssi("K")], transJK, skipped);
+  let srt = genLatexTables(fsm, _etn("SR"), ins, [ssi("S"), ssi("R")], transSR, skipped);
+  let ttt = genLatexTables(fsm, _etn("T"), ins, [ssi("T")], transT, skipped);
   let ot;
   if (fsm.type === "mealy") {
-    ot = genLatexTables(fsm, _otn, ins, [oi], outfunmealy);
+    ot = genLatexTables(fsm, _otn, ins, [oi], outfunmealy, skipped);
     return _.flatten([tt, dt, jkt, srt, ttt, ot]);
   } else {
-    ot = genLatexTables(fsm, _otn, [ssi("Q")], [oi], outfunmoore);
+    ot = genLatexTables(fsm, _otn, [ssi("Q")], [oi], outfunmoore, skipped);
     return _.flatten([tt, dt, jkt, srt, ttt, ot]);
   }
 };
@@ -476,9 +481,9 @@ let produceEncodingTable = fsm => {
   );
 };
 
-let synthesize = (fsm, options) => {
+let synthesize = (fsm, options, skipped) => {
   let diagram = drawFSM(fsm, options);
-  let ttables = produceTransitionTables(fsm);
+  let ttables = produceTransitionTables(fsm, skipped);
   ttables.push(produceEncodingTable(fsm));
   return _.merge({}, { diagram }, { ttables });
 };
@@ -498,16 +503,21 @@ let formatResults = d => {
 
 // The CLI and exercise collections share the native synthesis and routing parser.
 // drawFSM adds its input words; keep that implementation detail off caller data.
-let createFSMArtifacts = (fsm, options = {}) => {
+// Unsupported Karnaugh maps are omitted and reported in `skipped` as {name, nvars}.
+let createFSMArtifacts = (fsm, options = {}, skipped = []) => {
   const model = Object.assign({}, fsm);
   const settings = Object.assign({ randomSeed: 1 }, options);
   return settings.draw ?
     [diagramArtifact(drawFSM(model, settings))] :
-    formatResults(synthesize(model, settings));
+    formatResults(synthesize(model, settings, skipped));
 };
 
 let elaborateFSM = (fsm, options) => {
-  const latex = createFSMArtifacts(fsm, options);
+  const skipped = [];
+  const latex = createFSMArtifacts(fsm, options, skipped);
+  if (skipped.length) {
+    warnSkippedKarnaugh(skipped.map(({ name }) => name).join(", "), _.uniq(skipped.map(({ nvars }) => nvars)).join("/"));
+  }
   if (options.save) return writeArtifacts(latex, options);
   if (options.draw) console.log(latex[0].code);
   else console.log(JSON.stringify({ latex }));

@@ -101,4 +101,14 @@ describe("canonical CFS timing", () => {
     expect(result.finalSchedule.tasks.find(task => task.name === "C").events).not.to.deep.equal(before.tasks[2].events);
     expect(result.conditions.find(row => row.kind === "wakeup")).to.include({ time: 5, decision: "preempt" });
   });
+
+  it("labels task data and schedule data in Italian in both timeline diagrams", () => {
+    const diagrams = generateArtifacts({}, waiting(1)).latex.filter(artifact => artifact.name.startsWith("rt diagram"));
+    expect(diagrams.map(artifact => artifact.name)).to.deep.equal(["rt diagram", "rt diagram blank"]);
+    for (const { code } of diagrams) {
+      expect(code).to.include("task C: inizia a 0, esegue 1, attende 1, esegue 6");
+      expect(code).to.include("; ordine iniziale: A $\\to$ B $\\to$ C");
+      expect(code).not.to.match(/starts at|runs for|blocks for|Schedule data|initial order/);
+    }
+  });
 });
