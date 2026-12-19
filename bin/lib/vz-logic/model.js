@@ -270,8 +270,10 @@ function minimizeModel(options) {
   const label = indices => `(${indices.join(",")})`;
   const essentialCoverage = new Set(essentials.flatMap(prime => prime.values));
   const uncovered = onSet.filter(index => !essentialCoverage.has(index));
+  const dcSet = Array.from(options.table, (bit, index) => bit === "x" ? index : -1).filter(index => index >= 0);
+  const variablesLatex = variables.map(variableLatex).join(", ");
   const values = Object.assign({
-    variablesLatex: variables.map(variableLatex).join(", "), variableCount: variables.length,
+    variablesLatex, variableCount: variables.length,
     primeCount: primes.length, essentialCount: essentials.length, nonessentialCount: primes.length - essentials.length,
     essentialLatex: essentials.map(formula).join(", "), primeLatex: primes.map(formula).join(", "),
     solutionCount: selected.length, solutionLiteralCount: selected.reduce((sum, prime) => sum + prime.literalCount, 0),
@@ -279,8 +281,10 @@ function minimizeModel(options) {
     uncoveredCount: uncovered.length, uncoveredLatex: uncovered.join(", "),
     allEssential: essentials.length === primes.length, essentialsCover: uncovered.length === 0,
     solutionLatex: synthesis.quicksynth,
-    onSetLatex: onSet.join(", "), dcSetLatex: Array.from(options.table, (bit, index) => bit === "x" ? index : -1).filter(index => index >= 0).join(", "),
+    onSetLatex: onSet.join(", "), dcSetLatex: dcSet.join(", "),
     canonicalLatex: onSet.map(index => formula({ symbols: rows[index].inputs.map(String) })).join(" + ") || "0",
+    sopFormLatex: `f(${variablesLatex}) = (\\mathrm{ON}_{\\mathrm{set}}(${onSet.join(", ")}), \\mathrm{DC}_{\\mathrm{set}}(${dcSet.join(", ")}))`,
+    minimalFormLatex: `f(${variablesLatex}) = ${synthesis.quicksynth}`,
     truthTable: table([...variables, "f", ""], rows.map(row => [...row.inputs, row.outputs.f, row.outputs.f === 1 ? "$\\leftarrow$" : ""])),
     primeLabels: primes.map(prime => label(prime.values)).join(", ")
   }, statistics);
