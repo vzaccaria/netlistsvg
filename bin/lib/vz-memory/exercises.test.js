@@ -15,7 +15,7 @@ describe("inline memory exercise collection", () => {
     input = path.join(directory, "memory.yml");
     output = path.join(directory, "generated", "chapter.md");
     manifest = path.join(directory, "figure's $(touch injected)", "assets.yml");
-    fs.writeFileSync(path.join(directory, "chapter.md"), "> [!exercise]\n> ${lat.exercise}\n\n${address.exercise}\n");
+    fs.writeFileSync(path.join(directory, "chapter.md"), "> [!exercise]\n> {{lat.exercise}}\n\n{{address.exercise}}\n");
     fs.writeFileSync(path.join(directory, "latency.md"), ["---", "intro: 'Latency ${id}'", "---",
       "${intro}", "${eta}+${nu}(1-\\rho) ${operator} ${target}", "\\rho ${hitOperator} ${threshold}; ${rhoDomain}"].join("\n"));
     fs.writeFileSync(path.join(directory, "address.md"), ["---", "intro: 'Address ${id}'", "---",
@@ -38,7 +38,7 @@ describe("inline memory exercise collection", () => {
   it("composes latency and geometry with cache associativity's observable conflict behavior", () => {
     for (const ways of [1, 2, 4]) {
       const id = `cache${ways}`;
-      fs.appendFileSync(path.join(directory, "chapter.md"), `\${${id}.assets} ways=\${${id}.ways} hits=\${${id}.hits} blocks=\${${id}.blocks}\n`);
+      fs.appendFileSync(path.join(directory, "chapter.md"), `{{${id}.assets}} ways={{${id}.ways}} hits={{${id}.hits}} blocks={{${id}.blocks}}\n`);
       doc.sections[0].exercises.push({ id, generate: { kind: "cache", seed: "memory", membits: 6, blockbits: 2,
         blocks: 4, ways, accesses: ["000000", "010000", "000000", "100000", "010000"] } });
     }

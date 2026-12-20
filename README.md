@@ -504,6 +504,11 @@ prints the full old → new table. Generators emit canonical commands; unknown
 
 ## Declarative Quine/Karnaugh exercises
 
+Chapter placeholders are written `{{id.field}}` (and `{{source}}` for the
+collection YAML): unlike `${…}` they do not clash with the `$` math delimiters
+when the chapter is read in Obsidian. Family templates and YAML fields keep
+`${name}`.
+
 `vzpac logic combinational generate instances.yml -o chapter.md --manifest assets.yml`
 accepts `generate.kind: minimize` alongside the existing Boolean and prose
 models. Each instance supplies ordered `variables` (MSB first, 1–6 identifiers)
@@ -612,15 +617,15 @@ that bound. There is no JavaScript sequential simulator: Icarus/vvp is truth.
 For native four-state multiplexing use
 `F: {mux: {select: sel, whenTrue: q, whenFalse: I}}`: the formula is derived
 from those expressions, while RTL retains `?:` rather than an SOP rewrite.
-Inline fields include `${ID.dLatex}`, `${ID.dFunctionalLatex}`,
-`${ID.dTimeLatex}` (the declared `time` variant), and `${ID.qReset}`.
+Inline fields include `{{ID.dLatex}}`, `{{ID.dFunctionalLatex}}`,
+`{{ID.dTimeLatex}}` (the declared `time` variant), and `{{ID.qReset}}`.
 The Boolean model's additive `compiledExpressions` result exposes rendered
 `verilog`/`latex`, not its AST.
 
 The adapter emits `test.v`, `test_cb.v`, and the historical artifact basenames:
-`${ID.diagramAssets}.pdf` → `test-diag.pdf`,
-`${ID.waveAssets}.pdf` → `test-wave.pdf`, and
-`${ID.maskedWaveAssets}.pdf` → `test-wave-whitelisted.pdf`.
+`{{ID.diagramAssets}}.pdf` → `test-diag.pdf`,
+`{{ID.waveAssets}}.pdf` → `test-wave.pdf`, and
+`{{ID.maskedWaveAssets}}.pdf` → `test-wave-whitelisted.pdf`.
 `wave` is the default renderer; omitting `signals` preserves the native
 all-signals command. Its whitelist uses the renderer's uppercase display names;
 legacy unmatched whitelist names are retained. Netlist generation has no extra
@@ -656,7 +661,7 @@ Sootty/cairosvg are needed only for this renderer.
 Prose-only rows use `kind: prose` with the existing Boolean
 `variables`, `expressions`, `latexVariants` and/or meaningful `parameters`.
 An optional `circuitFigure` path, relative to the input YAML, exposes
-`${ID.circuitFigure}` rebased to the output chapter. It references the canonical
+`{{ID.circuitFigure}}` rebased to the output chapter. It references the canonical
 figure without generating a new artifact or inventing an exercise solution.
 The domain test target includes native Icarus/vvp regressions for reset/edge
 semantics, mux X behavior, aliases, explicit timing and shell-safe paths.
@@ -728,7 +733,7 @@ Rebased paths include `diagramAssets`, `stateEncodingAssets`,
 `KarnaughAssets`. Append the desired `.pdf` or `.svg`.
 Selected aliases are `excitationTableAssets` (with blank variants) and
 `excitation0ExpressionAssets`, etc., in bit-major/pin order.
-`${ID.excitationExpressionsMarkdown}` renders the complete selected expression
+`{{ID.excitationExpressionsMarkdown}}` renders the complete selected expression
 block, with rebased image/edit links and stable figure IDs; changing SR to D
 also changes the number of figures. Its pedagogical order is S bits then R bits
 for SR, and bit-major order for JK/D/T.
@@ -799,8 +804,8 @@ sections:
               observe: [{ name: x, type: int64_t }]
 ```
 
-The canonical chapter uses `${addition.c}`, `${addition.asm}` and
-`${addition.value_x}` (here `-2`). `parameters` are scalar values; quote all
+The canonical chapter uses `{{addition.c}}`, `{{addition.asm}}` and
+`{{addition.value_x}}` (here `-2`). `parameters` are scalar values; quote all
 integers outside JavaScript's safe-integer range. `fragments` recursively
 interpolate parameters and other fragments, with missing/cyclic references
 rejected. Exactly one trailing newline is removed from fragments exposed to
@@ -904,11 +909,11 @@ sections:
 ```
 
 The chapter owns prose and figure markers, with placeholders such as
-`${increment.c}`, `${increment.body}`, `${increment.full}`,
-`${increment.prologue}`, `${increment.epilogue}`, `${increment.empty}`,
-`${increment.value_result}` (here `6`), and `${increment.verification}`.
-`${increment.source}` links to the collection YAML, not the C listing.
-`${increment.nativeAssets}-complete-diagram.svg` refers to the preserved
+`{{increment.c}}`, `{{increment.body}}`, `{{increment.full}}`,
+`{{increment.prologue}}`, `{{increment.epilogue}}`, `{{increment.empty}}`,
+`{{increment.value_result}}` (here `6`), and `{{increment.verification}}`.
+`{{increment.source}}` links to the collection YAML, not the C listing.
+`{{increment.nativeAssets}}-complete-diagram.svg` refers to the preserved
 `increment/assets/rv-fun-complete-diagram.svg` artifact path relative to the
 generated chapter. The six native suffixes are `complete-diagram`,
 `blank-diagram`, `asm-source-full`, `asm-source-empty`, `blank-table`, and

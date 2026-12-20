@@ -76,8 +76,17 @@ module.exports = function collection(name) {
     return { intro: text(metadata.intro, `${filename} metadata.intro`), body: source.slice(header[0].length) };
   }
 
-  function interpolate(body, values, label, trim = true, preserve = () => false) {
-    const rendered = body.replace(/\$\{([^}]*)\}/g, (match, name, offset) => {
+  // Templates and exercise fields use ${name}; chapters (Obsidian notes) use {{name}},
+  // which does not clash with the $ math delimiters. Only {{source}} and {{id.field}}
+  // are placeholders, so TeX braces such as {{a}} stay literal.
+  const TEMPLATE_SYNTAX = { pattern: /\$\{([^}]*)\}/g, open: /\$\{[^}]*$/ };
+  const CHAPTER_SYNTAX = {
+    pattern: /\{\{(source|[A-Za-z0-9][A-Za-z0-9_-]*\.[A-Za-z_][A-Za-z0-9_]*)\}\}/g,
+    open: /\{\{(?:source|[A-Za-z0-9][A-Za-z0-9_-]*\.[A-Za-z_][A-Za-z0-9_]*)(?:\}?)$/,
+  };
+
+  function interpolate(body, values, label, trim = true, preserve = () => false, syntax = TEMPLATE_SYNTAX) {
+    const rendered = body.replace(syntax.pattern, (match, name, offset) => {
       const value = typeof values === "function" ? values(name) :
         Object.prototype.hasOwnProperty.call(values, name) ? values[name] : undefined;
       if (value === undefined) {
@@ -88,17 +97,17 @@ module.exports = function collection(name) {
       const prefix = /^[ \t]*(?:>[ \t]*)*$/.test(before) ? before : "";
       return String(value).replace(/\n/g, "\n" + prefix);
     });
-    for (const match of rendered.matchAll(/\$\{([^}]*)\}/g)) {
+    for (const match of rendered.matchAll(syntax.pattern)) {
       if (!preserve(match[1])) fail(`${label}: unresolved placeholder in rendered Markdown`);
     }
-    if (/\$\{[^}]*$/.test(rendered)) fail(`${label}: unresolved placeholder in rendered Markdown`);
+    if (syntax.open.test(rendered)) fail(`${label}: unresolved placeholder in rendered Markdown`);
     return trim ? rendered.trim() : rendered;
   }
 
   function rebaseDestination(destination, from, to) {
     const angle = destination.startsWith("<") && destination.endsWith(">");
     const target = angle ? destination.slice(1, -1) : destination;
-    if (target.includes("${") || /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(target)) return destination;
+    if (target.includes("${") || target.includes("{{") || /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(target)) return destination;
     const split = target.search(/[?#]/);
     const filename = split < 0 ? target : target.slice(0, split);
     const suffix = split < 0 ? "" : target.slice(split);
@@ -406,7 +415,7 @@ module.exports = function collection(name) {
         const match = /^([A-Za-z0-9][A-Za-z0-9_-]*)\.([A-Za-z_][A-Za-z0-9_]*)$/.exec(key);
         return match !== null && passthrough.has(match[1]);
       };
-      markdown = interpolate(rebased, namespaced, chapterPath, false, preserve);
+      markdown = interpolate(rebased, namespaced, chapterPath, false, preserve, CHAPTER_SYNTAX);
       for (const id of records.keys()) if (!referenced.has(id)) fail(`unreferenced exercise id ${id}`);
     } else {
       const renderedSections = sections.map(section =>

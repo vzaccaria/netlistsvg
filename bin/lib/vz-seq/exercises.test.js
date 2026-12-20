@@ -19,8 +19,8 @@ describe("sequential inline collection", () => {
     output = path.join(directory, "generated", "chapter.md");
     manifest = path.join(directory, "figure's $(touch injected)", "assets.yml");
     fs.writeFileSync(path.join(directory, "chapter.md"), [
-      "# Sequential", "![diagram](${circuit.diagramAssets}.pdf)", "![wave](${circuit.waveAssets}.pdf)",
-      "![blank](${circuit.maskedWaveAssets}.pdf)", "![SR](${sr.circuitFigure})", "$${sr.nextLatex}$"
+      "# Sequential", "![diagram]({{circuit.diagramAssets}}.pdf)", "![wave]({{circuit.waveAssets}}.pdf)",
+      "![blank]({{circuit.maskedWaveAssets}}.pdf)", "![SR]({{sr.circuitFigure}})", "${{sr.nextLatex}}$"
     ].join("\n"));
     document = { mode: "inline", chapter: "chapter.md", tag: "seq", sections: [{ title: "Sequential", exercises: [
       { id: "circuit", generate: {

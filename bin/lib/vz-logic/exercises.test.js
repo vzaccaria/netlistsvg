@@ -16,7 +16,7 @@ describe("logic exercise collections", () => {
     input = path.join(directory, "logic.yml");
     output = path.join(directory, "generated", "chapter.md");
     manifest = path.join(directory, "figure's $(touch injected)", "assets.yml");
-    fs.writeFileSync(path.join(directory, "chapter.md"), "# Logic\n\n${example.exercise}\n");
+    fs.writeFileSync(path.join(directory, "chapter.md"), "# Logic\n\n{{example.exercise}}\n");
     fs.writeFileSync(path.join(directory, "family.md"), ["---", "intro: '${variableCount} inputs'", "---",
       "${intro}: $${originalLatex}$", "${truthTable}", "${costTable}",
       "![simple](${netlist1Assets}.svg)", "![aig](${netlist2Assets}.svg)", "[edit](${source})"].join("\n"));
@@ -68,7 +68,7 @@ describe("logic exercise collections", () => {
   });
 
   it("supports an explicit asset-only instance without manufacturing an exercise solution", () => {
-    fs.appendFileSync(path.join(directory, "chapter.md"), "\n${bus.assets}\n");
+    fs.appendFileSync(path.join(directory, "chapter.md"), "\n{{bus.assets}}\n");
     doc.sections[0].exercises.push({ id: "bus", template: null, generate: { variables: ["a0", "a1", "b0", "b1", "s"], expressions: {
       f0: "a0 & ~s | b0 & s", f1: "a1 & ~s | b1 & s"
     }, netlists: [{ id: "bus", mode: "simple", outputs: { f0: "f0", f1: "f1" } }] } });

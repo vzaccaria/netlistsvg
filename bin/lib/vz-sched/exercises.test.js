@@ -32,7 +32,7 @@ describe("CFS exercise collection", function () {
     input = path.join(directory, "schedules.yml");
     output = path.join(directory, "generated", "chapter.md");
     manifest = path.join(directory, "figure's $(touch injected)", "assets.yml");
-    fs.writeFileSync(path.join(directory, "chapter.md"), "# Scheduling\n\n${stable.exercise}\n${later.assets}\n");
+    fs.writeFileSync(path.join(directory, "chapter.md"), "# Scheduling\n\n{{stable.exercise}}\n{{later.assets}}\n");
     fs.writeFileSync(path.join(directory, "family.md"), [
       "---", "intro: 'Scheduling'", "---", "${intro}",
       "![](${assets}-rt-diagram.svg){#fig-${asset_name}-rt-diagram}", "${later.initialOrder}"

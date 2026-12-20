@@ -18,10 +18,10 @@ describe("FSM inline collection", () => {
     output = path.join(directory, "generated", "fsm.md");
     manifest = path.join(directory, "figure's $(touch injected)", "fsm-assets.yml");
     fs.writeFileSync(path.join(directory, "chapter.md"), [
-      "# FSM #excluded", "%% slide-off example: FSM %%", "![diagram](${machine.diagramAssets}.svg)",
-      "> FF ${machine.flipFlop}", "> ${machine.excitationExpressionsMarkdown}",
-      "> Start `${request.startSignal}` when ${request.completionCondition}",
-      "${sr.nextLatex}", "%% /slide %%"
+      "# FSM #excluded", "%% slide-off example: FSM %%", "![diagram]({{machine.diagramAssets}}.svg)",
+      "> FF {{machine.flipFlop}}", "> {{machine.excitationExpressionsMarkdown}}",
+      "> Start `{{request.startSignal}}` when {{request.completionCondition}}",
+      "{{sr.nextLatex}}", "%% /slide %%"
     ].join("\n"));
     document = { mode: "inline", passthrough: ["sr"], chapter: "chapter.md", tag: "fsm", sections: [{ title: "Machines", exercises: [
       { id: "machine", asset_name: "fsm", generate: { flipFlop: "SR", fsm: {
@@ -58,17 +58,17 @@ describe("FSM inline collection", () => {
 
   it("composes with the real sequential collection while the final pass remains strict", () => {
     const first = run();
-    expect(first.markdown).to.include("${sr.nextLatex}");
+    expect(first.markdown).to.include("{{sr.nextLatex}}");
     const seq = path.join(directory, "seq.yml"), final = path.join(directory, "final", "chapter.md"), combined = path.join(directory, "final", "assets.yml");
     fs.writeFileSync(seq, yaml.dump({ mode: "inline", chapter: "generated/fsm.md", base_assets: path.relative(directory, manifest), tag: "seq", sections: [{ title: "Latches", exercises: [
       { id: "sr", generate: { kind: "prose", variables: ["S", "R", "Q"], expressions: { next: "S | ~R & Q" } } }
     ] }] }));
     generateSeq(seq, final, combined);
-    expect(fs.readFileSync(final, "utf8")).not.to.include("${");
+    expect(fs.readFileSync(final, "utf8")).not.to.include("{{");
     const jobs = yaml.load(fs.readFileSync(combined, "utf8"));
     const machineKey = path.relative(path.dirname(combined), path.join(path.dirname(manifest), "machine"));
     expect(jobs[machineKey].inputs["fsm.json"]).to.equal(first.assets.machine.inputs["fsm.json"]);
-    fs.appendFileSync(output, "\n${sr.unknownField}");
+    fs.appendFileSync(output, "\n{{sr.unknownField}}");
     expect(() => generateSeq(seq, final, combined)).to.throw(/unknown placeholder/);
   });
 
@@ -80,7 +80,7 @@ describe("FSM inline collection", () => {
     delete instance.generate.fsm.encodingSize;
     document.sections[0].exercises = [instance];
     document.passthrough = [];
-    fs.writeFileSync(path.join(directory, "chapter.md"), "![diagram](${machine.diagramAssets}.svg)");
+    fs.writeFileSync(path.join(directory, "chapter.md"), "![diagram]({{machine.diagramAssets}}.svg)");
     const { assets } = run();
     const job = assets.machine, jobDirectory = path.join(path.dirname(manifest), "machine");
     fs.mkdirSync(path.join(jobDirectory, "assets"), { recursive: true });

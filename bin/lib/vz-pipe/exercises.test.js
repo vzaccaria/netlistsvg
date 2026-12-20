@@ -31,8 +31,8 @@ describe("inline pipeline exercise collection", function () {
       "---", "intro: 'Assembly ${id}'", "---", "${intro}", "```asm", "${asm}", "```", "latency=${latency}"
     ].join("\n"));
     fs.writeFileSync(path.join(directory, "chapter.md"), [
-      "# Chapter", "", "> [!exercise]", "> > ${first.exercise}", "", "${second.exercise}",
-      "Source: ${source}", "", "[^units]: $\\frac{m}{s^2}$", "[static]: static.svg", ""
+      "# Chapter", "", "> [!exercise]", "> > {{first.exercise}}", "", "{{second.exercise}}",
+      "Source: {{source}}", "", "[^units]: $\\frac{m}{s^2}$", "[static]: static.svg", ""
     ].join("\n"));
     doc = { mode: "inline", chapter: "chapter.md", template: "families/simulation.md", tag: "pipeline",
       sections: [{ title: "Simulation", exercises: [
@@ -87,15 +87,15 @@ describe("inline pipeline exercise collection", function () {
   });
 
   [
-    { name: "unknown chapter ID", change: () => fs.appendFileSync(path.join(directory, "chapter.md"), "${absent.assets}") },
-    { name: "missing model value", change: () => fs.appendFileSync(path.join(directory, "chapter.md"), "${first.comparisonCpi}") },
+    { name: "unknown chapter ID", change: () => fs.appendFileSync(path.join(directory, "chapter.md"), "{{absent.assets}}") },
+    { name: "missing model value", change: () => fs.appendFileSync(path.join(directory, "chapter.md"), "{{first.comparisonCpi}}") },
     { name: "unknown family placeholder", change: () => fs.appendFileSync(path.join(directory, "families", "assembly.md"), "${unknown}") },
     { name: "an unused declared instance", change: value => value.sections[1].exercises.push({ id: "unused", template: null, generate: { instructions: program } }) },
     { name: "a mutually referential unused instance group", change: value => value.sections[1].exercises.push(
       { id: "orphan-a", commentary: "${orphan-b.assets}", generate: { instructions: program } },
       { id: "orphan-b", commentary: "${orphan-a.assets}", generate: { instructions: program } }
     ) },
-    { name: "a body reference to an asset-only instance", change: () => fs.appendFileSync(path.join(directory, "chapter.md"), "${variant.exercise}") },
+    { name: "a body reference to an asset-only instance", change: () => fs.appendFileSync(path.join(directory, "chapter.md"), "{{variant.exercise}}") },
     { name: "a malformed later program", change: value => { value.sections[1].exercises[0].generate.instructions = [{ op: "lw", d: 32, s1: 2 }]; } },
     { name: "a family reference cycle", change: () => fs.appendFileSync(path.join(directory, "families", "simulation.md"), "${first.exercise}") },
     { name: "duplicate IDs", change: value => { value.sections[1].exercises[0].id = "first"; } }

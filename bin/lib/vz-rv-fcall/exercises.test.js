@@ -25,7 +25,7 @@ describe("rv-fcall inline collections", function () {
   afterEach(function () { fs.rmSync(root, { recursive: true, force: true }); });
 
   function fixture(model) {
-    fs.writeFileSync(path.join(root, "chapter.md"), "Answer ${call.value_result}; ${isa.asm}\n![stack](${call.nativeAssets}-complete-diagram.svg){#fig-kept}\n%% [edit](${call.source}) %%\n");
+    fs.writeFileSync(path.join(root, "chapter.md"), "Answer {{call.value_result}}; {{isa.asm}}\n![stack]({{call.nativeAssets}}-complete-diagram.svg){#fig-kept}\n%% [edit]({{call.source}}) %%\n");
     fs.writeFileSync(path.join(root, "instances.yml"), yaml.dump({ mode: "inline", chapter: "chapter.md", tag: "calls", passthrough: ["isa"], sections: [{ title: "Calls", exercises: [{ id: "call", generate: model }] }] }));
     return [path.join(root, "instances.yml"), path.join(root, "generated", "fcall.md"), path.join(root, "assets", "assets.yml")];
   }
