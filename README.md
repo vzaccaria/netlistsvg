@@ -539,6 +539,28 @@ reductions. Teaching tables (`truthTable`, `orderZeroTable`,
 `markedOrderZeroTable`, `orderOneTable`), reduction pairs and prime labels
 come from the same native synthesis.
 
+### Karnaugh maps with chosen implicants (`kind: kmap`)
+
+For the maps of the theory text, `kind: kmap` draws one map with the
+implicants the text discusses (all primes, only the essentials, one step of
+the method...), without minimizing:
+
+```yaml
+generate:
+  kind: kmap
+  variables: [a, b, c, d]           # 2-4 names; rows take the first floor(n/2)
+  table: '1110110001110101'         # 0, 1, x (shown as -), . (blank cell)
+  implicants: ['00-0', '-010', '0-0-']
+  cells: values                     # or indices: cell numbers instead of values
+```
+
+Implicants are cubes over `0`, `1`, `-` in variable order; they keep their
+order, so the karnaugh-map package colours (red, green, yellow, cyan, blue,
+magenta...) match the text. A cube may span blank cells but never a `0`.
+The manifest entry writes the spec to `kmap.json` and runs
+`vzpac logic combinational kmap kmap.json -c -s assets/ID`, which produces
+`ID-karnaugh-map.pdf`.
+
 `minimumCoverCount` counts all distinct prime subsets with the fewest terms,
 before dominance can discard equal-cost alternatives. Enumeration uses the
 native prime set and stops with an explicit error after 1,000,000 search nodes.

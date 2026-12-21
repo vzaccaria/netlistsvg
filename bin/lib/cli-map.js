@@ -66,6 +66,10 @@ const CUSTOM = [
   }
 ];
 
+// Commands born after ADR-0002: registered by their module under the canonical
+// name only, with no legacy alias.
+const NATIVE = [{ canonical: "logic combinational kmap" }];
+
 // Legacy forms whose canonical target is another legacy command's target.
 const CONVERSIONS = [
   {
@@ -104,7 +108,7 @@ function words(path) {
 }
 
 function canonicalPaths() {
-  return ALIASES.concat(CUSTOM).map(row => words(row.canonical));
+  return ALIASES.concat(CUSTOM, NATIVE).map(row => words(row.canonical));
 }
 
 function legacyPaths() {
@@ -196,7 +200,7 @@ function legacyHelp() {
 
 function groupTree() {
   const tree = {};
-  for (const row of ALIASES.concat(CUSTOM)) {
+  for (const row of ALIASES.concat(CUSTOM, NATIVE)) {
     const [group, object, verb] = words(row.canonical);
     tree[group] = tree[group] || {};
     tree[group][object] = tree[group][object] || [];

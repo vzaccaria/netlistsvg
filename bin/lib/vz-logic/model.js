@@ -352,9 +352,14 @@ function minimizeModel(options) {
 function generateModel(raw) {
   const options = mapping(raw, "generate");
   if (options.kind === "minimize") return minimizeModel(options);
+  if (options.kind === "kmap") {
+    const { kmapSpec } = require("./kmap");
+    const kmap = kmapSpec(options);
+    return { values: {}, variables: kmap.variables, rows: [], costs: {}, netlists: [], kmap };
+  }
   keys(options, ["kind", "variables", "expressions", "columns", "steps", "checks", "costs", "parameters", "specification", "netlists", "restrictions", "variableLabels", "latexVariants"], "generate");
   const kind = options.kind === undefined ? "boolean" : options.kind;
-  if (kind !== "boolean" && kind !== "prose") fail("kind must be boolean, prose or minimize");
+  if (kind !== "boolean" && kind !== "prose") fail("kind must be boolean, prose, minimize or kmap");
   const variables = names(options.variables === undefined && kind === "prose" ? [] : options.variables, "variables");
   let spec;
   if (options.specification !== undefined) {

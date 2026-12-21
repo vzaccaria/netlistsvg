@@ -15,6 +15,13 @@ function generatedEntry(id, raw, manifestRoot, assetName) {
   if (model.minimization) {
     entry = { steps: [`vzpac logic combinational minimize ${model.minimization.table} -r ${model.variables.join(",")} -c -s {qdir}/assets/${assetName}`] };
   }
+  if (model.kmap) {
+    entry = {
+      vars: { qdir: collection.shellQuote(path.join(manifestRoot, id)) },
+      inputs: { "kmap.json": JSON.stringify(model.kmap) + "\n" },
+      steps: [`cd {qdir} && vzpac logic combinational kmap kmap.json -c -s assets/${assetName}`]
+    };
+  }
   for (const [index, netlist] of model.netlists.entries()) {
     const name = netlist.id === id ? assetName : netlist.id;
     const directory = path.join(manifestRoot, netlist.id);
